@@ -422,7 +422,8 @@
       const profitNeeded = targetBalance - init;
       const currentProfit = eq - init;
       const totalReturnPct = init > 0 ? (currentProfit / init) * 100 : 0;
-      const progressPct = profitNeeded > 0 ? Math.max(0, Math.min(100, (currentProfit / profitNeeded) * 100)) : 0;
+      const progressPct = profitNeeded > 0 ? Math.min(100, (currentProfit / profitNeeded) * 100) : 0;
+      const progressBarWidth = Math.max(0, Math.min(100, progressPct));
 
       let ddFloor = init * (1 - maxDdPct / 100);
       if (isTrailing) {
@@ -437,7 +438,7 @@
       return {
         acc, bal, eq, fl, dy, init, targetPct, maxDdPct, isTrailing,
         secAgo, isOnline, targetBalance, currentProfit, totalReturnPct,
-        progressPct, ddFloor, cushion, cushionPct, posList
+        progressPct, progressBarWidth, ddFloor, cushion, cushionPct, posList
       };
     }
 
@@ -590,7 +591,7 @@
               <td class="px-3 py-3 text-right num text-slate-300">${fmtMoney(m.bal)}</td>
               <td class="px-3 py-3 text-right num font-semibold ${colorVal(m.fl)}">${fmtMoney(m.fl, true)}</td>
               <td class="px-3 py-3 text-right num font-semibold ${colorVal(m.dy)}">${fmtMoney(m.dy, true)}</td>
-              <td class="px-3 py-3 text-right num text-emerald-400">${m.targetPct > 0 ? `${m.progressPct.toFixed(1)}%` : "-"}</td>
+              <td class="px-3 py-3 text-right num font-semibold ${m.progressPct < 0 ? "text-rose-400" : "text-emerald-400"}">${m.targetPct > 0 ? `${m.progressPct.toFixed(1)}%` : "-"}</td>
               <td class="px-4 py-3 text-right num font-semibold ${ddTextColor}">${fmtMoney(m.cushion)}</td>
               <td class="px-4 py-3 text-right num text-slate-300">${m.posList.length}</td>
             `;
@@ -640,10 +641,10 @@
               <div class="mb-3">
                 <div class="flex justify-between text-[11px] mb-1.5">
                   <span class="text-slate-400">Meta +${m.targetPct}% <span class="num text-slate-500">(${fmtMoney(m.targetBalance)})</span></span>
-                  <span class="num font-semibold text-emerald-400">${m.progressPct.toFixed(1)}%</span>
+                  <span class="num font-semibold ${m.progressPct < 0 ? "text-rose-400" : "text-emerald-400"}">${m.progressPct.toFixed(1)}%</span>
                 </div>
                 <div class="w-full h-2 bg-slate-800/90 rounded-full overflow-hidden">
-                  <div class="h-full bg-gradient-to-r from-emerald-600 to-emerald-400 rounded-full transition-all duration-300" style="width: ${m.progressPct}%"></div>
+                  <div class="h-full bg-gradient-to-r from-emerald-600 to-emerald-400 rounded-full transition-all duration-300" style="width: ${m.progressBarWidth}%"></div>
                 </div>
               </div>` : ""}
 
