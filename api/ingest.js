@@ -1,6 +1,4 @@
-import { get, put } from "@vercel/blob";
-
-const BLOB_PREFIX = "fundednext-accounts";
+import { ensureAccountsTable, getDb } from "./_db.js";
 
 export async function POST(req) {
   const authHeader = req.headers.get("authorization") || "";
@@ -22,39 +20,38 @@ export async function POST(req) {
       });
     }
 
-    const pathname = `${BLOB_PREFIX}/acc_${payload.login}.json`;
+    const db = getDb();
+    await ensureAccountsTable(db);
 
-    let prevPeak = 0;
-    if (payload.isTrailingMLL) {
-      try {
-        const existing = await get(pathname, { access: "private", useCache: false });
-        if (existing && existing.statusCode === 200 && existing.stream) {
-          const prev = await new Response(existing.stream).json();
-          prevPeak = prev.peakBalance || 0;
-        }
-      } catch (_) {}
-    }
-
+    const login = String(payload.login);
+    const label = String(payload.label || "");
     const currentBalance = Number(payload.balance) || 0;
     const currentEquity = Number(payload.equity) || 0;
     const initialSize = Number(payload.initialSize) || 6000;
-
-    const peakBalance = Math.max(prevPeak, initialSize, currentBalance, currentEquity);
+    const candidatePeak = Math.max(initialSize, currentBalance, currentEquity);
+    const now = Date.now();
 
     const record = {
       ...payload,
-      peakBalance,
-      updatedAt: Date.now()
+      login,
+      peakBalance: candidatePeak,
+      updatedAt: now
     };
 
-    await put(pathname, JSON.stringify(record), {
-      access: "private",
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType: "application/json"
+    await db.execute({
+      sql: `
+        INSERT INTO accounts (login, label, peak_balance, payload_json, updated_at)
+        VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT(login) DO UPDATE SET
+          label = excluded.label,
+          peak_balance = MAX(accounts.peak_balance, excluded.peak_balance),
+          payload_json = excluded.payload_json,
+          updated_at = excluded.updated_at
+      `,
+      args: [login, label, candidatePeak, JSON.stringify(record), now]
     });
 
-    return new Response(JSON.stringify({ ok: true, login: payload.login }), {
+    return new Response(JSON.stringify({ ok: true, login }), {
       status: 200,
       headers: { "Content-Type": "application/json" }
     });
