@@ -104,6 +104,15 @@
       </div>
 
       <div class="flex items-center gap-2.5 self-start lg:self-auto">
+        <button onclick="togglePrivacy()" id="privacyBtn"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/70 text-slate-200 text-xs font-medium transition"
+          title="Ocultar o mostrar montos y logins">
+          <svg id="eyeIcon" class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span id="privacyLabel">Privacidad</span>
+        </button>
         <button onclick="fetchData()"
           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/70 text-slate-200 text-xs font-medium transition">
           <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -163,6 +172,9 @@
       </div>
     </section>
 
+    <!-- RISK & CONNECTIVITY ALERTS -->
+    <section id="riskAlerts" class="hidden mb-5 space-y-2"></section>
+
     <!-- FILTER & SORT BAR -->
     <section class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
       <div class="flex flex-wrap items-center gap-2">
@@ -178,7 +190,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
           </svg>
           <input id="searchInput" type="text" oninput="renderLast()" placeholder="Buscar cuenta, login o VPS..."
-            class="w-full sm:w-56 pl-8 pr-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-emerald-500/60" />
+            class="w-full sm:w-52 pl-8 pr-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-emerald-500/60" />
         </div>
         <select id="sortSelect" onchange="renderLast()"
           class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300 focus:outline-none focus:border-emerald-500/60">
@@ -187,11 +199,46 @@
           <option value="daily_desc">Ordenar: Mejor P&amp;L Hoy</option>
           <option value="cushion_asc">Ordenar: Menor Colchón DD</option>
         </select>
+        <div class="inline-flex rounded-xl bg-slate-900/90 border border-slate-800 p-0.5 self-start sm:self-auto">
+          <button onclick="setView('cards')" id="view-cards" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/20 text-emerald-300 transition">Tarjetas</button>
+          <button onclick="setView('table')" id="view-table" class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition">Tabla</button>
+        </div>
       </div>
     </section>
 
     <!-- ACCOUNTS GRID -->
     <div id="accountsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mb-7"></div>
+
+    <!-- ACCOUNTS COMPACT TABLE -->
+    <section id="accountsTableWrap" class="hidden panel rounded-2xl overflow-hidden mb-7">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-950/60 text-slate-400 uppercase tracking-wider text-[10px]">
+            <tr>
+              <th class="px-4 py-3">Cuenta</th>
+              <th class="px-3 py-3">Estado</th>
+              <th class="px-3 py-3 text-right">Equidad</th>
+              <th class="px-3 py-3 text-right">Balance</th>
+              <th class="px-3 py-3 text-right">Flotante</th>
+              <th class="px-3 py-3 text-right">P&amp;L Día</th>
+              <th class="px-3 py-3 text-right">Meta</th>
+              <th class="px-4 py-3 text-right">Colchón DD</th>
+              <th class="px-4 py-3 text-right">Trades</th>
+            </tr>
+          </thead>
+          <tbody id="accountsTableBody" class="divide-y divide-slate-800/60"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SYMBOL EXPOSURE SUMMARY -->
+    <section id="exposurePanel" class="hidden panel rounded-2xl p-4 mb-6">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Exposición por Símbolo</h2>
+        <span class="text-[11px] text-slate-400">Consolidado de todas las cuentas</span>
+      </div>
+      <div id="exposureGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+    </section>
 
     <!-- OPEN POSITIONS TABLE -->
     <section class="panel rounded-2xl overflow-hidden">
@@ -225,7 +272,11 @@
 
   <script>
     const STORAGE_KEY = "fn_dash_key";
+    const PRIVACY_KEY = "fn_dash_privacy";
+    const VIEW_KEY = "fn_dash_view";
     let dashKey = localStorage.getItem(STORAGE_KEY) || "";
+    let privacyMode = localStorage.getItem(PRIVACY_KEY) === "1";
+    let viewMode = localStorage.getItem(VIEW_KEY) || "cards";
     let timer = null;
     let lastData = null;
     let currentFilter = "all";
@@ -243,10 +294,54 @@
     }
 
     function fmtMoney(n, showPlus = false) {
+      if (privacyMode) return "$••••";
       const val = Number(n) || 0;
       const sign = val < 0 ? "-" : (showPlus && val > 0.001 ? "+" : "");
       return `${sign}$${Math.abs(val).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     }
+
+    function fmtLogin(login) {
+      return privacyMode ? "••••" : esc(login);
+    }
+
+    function syncHeaderControls() {
+      const btn = document.getElementById("privacyBtn");
+      const lbl = document.getElementById("privacyLabel");
+      if (btn && lbl) {
+        if (privacyMode) {
+          btn.className = "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-medium transition";
+          lbl.textContent = "Oculto";
+        } else {
+          btn.className = "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/70 text-slate-200 text-xs font-medium transition";
+          lbl.textContent = "Privacidad";
+        }
+      }
+
+      const vc = document.getElementById("view-cards");
+      const vt = document.getElementById("view-table");
+      if (vc && vt) {
+        const activeCls = "px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/20 text-emerald-300 transition";
+        const idleCls = "px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition";
+        vc.className = viewMode === "cards" ? activeCls : idleCls;
+        vt.className = viewMode === "table" ? activeCls : idleCls;
+      }
+    }
+
+    function togglePrivacy() {
+      privacyMode = !privacyMode;
+      localStorage.setItem(PRIVACY_KEY, privacyMode ? "1" : "0");
+      syncHeaderControls();
+      renderLast();
+    }
+
+    function setView(mode) {
+      viewMode = mode === "table" ? "table" : "cards";
+      localStorage.setItem(VIEW_KEY, viewMode);
+      syncHeaderControls();
+      renderLast();
+    }
+
+    syncHeaderControls();
 
     function colorVal(n) {
       if (n > 0.001) return "text-emerald-400";
@@ -384,6 +479,44 @@
       document.getElementById("totalAccountsCount").textContent = `/ ${enriched.length} cuentas online`;
       document.getElementById("openTradesKpi").textContent = `${openPositions.length} ${openPositions.length === 1 ? "operación abierta" : "operaciones abiertas"}`;
 
+      // Risk & Offline Alerts
+      const alertsEl = document.getElementById("riskAlerts");
+      const offlineAccs = enriched.filter((m) => !m.isOnline);
+      const lowCushionAccs = enriched.filter((m) => m.cushionPct < 20 || m.cushion < 150);
+      const alertHtml = [];
+
+      if (offlineAccs.length > 0) {
+        const names = offlineAccs.map((m) => esc(m.acc.label || m.acc.login)).join(", ");
+        alertHtml.push(`
+          <div class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-rose-400 shrink-0"></span>
+              <span><strong>${offlineAccs.length} ${offlineAccs.length === 1 ? "terminal OFFLINE" : "terminales OFFLINE"}:</strong> ${names}</span>
+            </div>
+            <span class="text-[11px] text-rose-300/80 shrink-0">Sin señal &gt; 90s</span>
+          </div>`);
+      }
+
+      if (lowCushionAccs.length > 0) {
+        const items = lowCushionAccs.map((m) => `${esc(m.acc.label || m.acc.login)} (${fmtMoney(m.cushion)})`).join(" · ");
+        alertHtml.push(`
+          <div class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+              <span><strong>Alerta Drawdown:</strong> ${items}</span>
+            </div>
+            <span class="text-[11px] text-amber-300/80 shrink-0">Colchón crítico</span>
+          </div>`);
+      }
+
+      if (alertHtml.length > 0) {
+        alertsEl.innerHTML = alertHtml.join("");
+        alertsEl.classList.remove("hidden");
+      } else {
+        alertsEl.innerHTML = "";
+        alertsEl.classList.add("hidden");
+      }
+
       const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
       const sortBy = document.getElementById("sortSelect").value;
 
@@ -406,14 +539,29 @@
       });
 
       const grid = document.getElementById("accountsGrid");
+      const tableWrap = document.getElementById("accountsTableWrap");
+      const tableBody = document.getElementById("accountsTableBody");
       grid.innerHTML = "";
+      tableBody.innerHTML = "";
+
+      if (viewMode === "table") {
+        grid.classList.add("hidden");
+        tableWrap.classList.remove("hidden");
+      } else {
+        grid.classList.remove("hidden");
+        tableWrap.classList.add("hidden");
+      }
 
       if (filtered.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full panel rounded-2xl p-10 text-center">
-            <p class="text-sm font-medium text-slate-300">No hay cuentas para mostrar con este filtro</p>
-            <p class="text-xs text-slate-500 mt-1">Conecta tu EA FundedNextMonitor en MT5 o limpia los filtros de búsqueda.</p>
-          </div>`;
+        if (viewMode === "table") {
+          tableBody.innerHTML = `<tr><td colspan="9" class="px-5 py-8 text-center text-slate-500">No hay cuentas para mostrar con este filtro.</td></tr>`;
+        } else {
+          grid.innerHTML = `
+            <div class="col-span-full panel rounded-2xl p-10 text-center">
+              <p class="text-sm font-medium text-slate-300">No hay cuentas para mostrar con este filtro</p>
+              <p class="text-xs text-slate-500 mt-1">Conecta tu EA FundedNextMonitor en MT5 o limpia los filtros de búsqueda.</p>
+            </div>`;
+        }
       } else {
         for (const m of filtered) {
           const a = m.acc;
@@ -428,6 +576,27 @@
             ? "text-rose-400"
             : (m.cushion < 250 ? "text-amber-300" : "text-sky-400");
 
+          if (viewMode === "table") {
+            const tr = document.createElement("tr");
+            tr.className = "hover:bg-slate-800/40 transition-colors";
+            tr.innerHTML = `
+              <td class="px-4 py-3">
+                <div class="font-semibold text-white">${esc(a.label || "Cuenta")}</div>
+                <div class="text-[10px] text-slate-400"><span class="num">#${fmtLogin(a.login)}</span> · ${esc(a.phase || "Fase 1")}${a.pcName ? ` · ${esc(a.pcName)}` : ""}</div>
+              </td>
+              <td class="px-3 py-3">${statusBadge}</td>
+              <td class="px-3 py-3 text-right num font-bold text-white">${fmtMoney(m.eq)}</td>
+              <td class="px-3 py-3 text-right num text-slate-300">${fmtMoney(m.bal)}</td>
+              <td class="px-3 py-3 text-right num font-semibold ${colorVal(m.fl)}">${fmtMoney(m.fl, true)}</td>
+              <td class="px-3 py-3 text-right num font-semibold ${colorVal(m.dy)}">${fmtMoney(m.dy, true)}</td>
+              <td class="px-3 py-3 text-right num text-emerald-400">${m.targetPct > 0 ? `${m.progressPct.toFixed(1)}%` : "-"}</td>
+              <td class="px-4 py-3 text-right num font-semibold ${ddTextColor}">${fmtMoney(m.cushion)}</td>
+              <td class="px-4 py-3 text-right num text-slate-300">${m.posList.length}</td>
+            `;
+            tableBody.appendChild(tr);
+            continue;
+          }
+
           const card = document.createElement("div");
           card.className = "panel panel-hover rounded-2xl p-5 flex flex-col justify-between";
           card.innerHTML = `
@@ -439,7 +608,7 @@
                     ${statusBadge}
                   </div>
                   <div class="flex items-center gap-1.5 text-[11px] text-slate-400 mt-1 flex-wrap">
-                    <span class="num text-slate-300">#${esc(a.login)}</span>
+                    <span class="num text-slate-300">#${fmtLogin(a.login)}</span>
                     <span>·</span>
                     <span class="px-1.5 py-0.2 rounded bg-slate-800/90 text-slate-300 text-[10px]">${esc(a.phase || "Fase 1")}</span>
                     ${a.pcName ? `<span>· ${esc(a.pcName)}</span>` : ""}
@@ -498,6 +667,46 @@
           `;
           grid.appendChild(card);
         }
+      }
+
+      // Symbol Exposure Summary
+      const expPanel = document.getElementById("exposurePanel");
+      const expGrid = document.getElementById("exposureGrid");
+      if (openPositions.length === 0) {
+        expPanel.classList.add("hidden");
+        expGrid.innerHTML = "";
+      } else {
+        const bySym = {};
+        for (const p of openPositions) {
+          const sym = p.symbol || "OTRO";
+          if (!bySym[sym]) bySym[sym] = { buyLots: 0, sellLots: 0, profit: 0, count: 0 };
+          const lots = Number(p.lots) || 0;
+          if (p.type === "BUY") bySym[sym].buyLots += lots;
+          else bySym[sym].sellLots += lots;
+          bySym[sym].profit += Number(p.profit) || 0;
+          bySym[sym].count++;
+        }
+        const syms = Object.entries(bySym).sort((a, b) => (b[1].buyLots + b[1].sellLots) - (a[1].buyLots + a[1].sellLots));
+        expGrid.innerHTML = syms.map(([sym, info]) => {
+          const totLots = info.buyLots + info.sellLots;
+          const dir = info.buyLots > 0 && info.sellLots > 0
+            ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300">MIX</span>`
+            : (info.buyLots > 0
+              ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400">BUY</span>`
+              : `<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-400">SELL</span>`);
+          return `
+            <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl px-3.5 py-2.5 flex items-center justify-between">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="font-bold text-white text-xs">${esc(sym)}</span>
+                  ${dir}
+                </div>
+                <div class="text-[11px] text-slate-400 mt-0.5"><span class="num text-slate-300">${totLots.toFixed(2)}</span> lotes · ${info.count} ${info.count === 1 ? "trade" : "trades"}</div>
+              </div>
+              <div class="num text-xs font-bold ${colorVal(info.profit)}">${fmtMoney(info.profit, true)}</div>
+            </div>`;
+        }).join("");
+        expPanel.classList.remove("hidden");
       }
 
       const posBody = document.getElementById("positionsBody");
