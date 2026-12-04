@@ -25,13 +25,15 @@ export async function POST(req) {
     const pathname = `${BLOB_PREFIX}/acc_${payload.login}.json`;
 
     let prevPeak = 0;
-    try {
-      const existing = await get(pathname, { access: "private", useCache: false });
-      if (existing && existing.statusCode === 200 && existing.stream) {
-        const prev = await new Response(existing.stream).json();
-        prevPeak = prev.peakBalance || 0;
-      }
-    } catch (_) {}
+    if (payload.isTrailingMLL) {
+      try {
+        const existing = await get(pathname, { access: "private", useCache: false });
+        if (existing && existing.statusCode === 200 && existing.stream) {
+          const prev = await new Response(existing.stream).json();
+          prevPeak = prev.peakBalance || 0;
+        }
+      } catch (_) {}
+    }
 
     const currentBalance = Number(payload.balance) || 0;
     const currentEquity = Number(payload.equity) || 0;
