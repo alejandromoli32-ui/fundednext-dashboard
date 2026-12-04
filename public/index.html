@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FundedNext Portfolio Monitor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background-color: #0b0f19; color: #e2e8f0; font-family: system-ui, -apple-system, sans-serif; }
+    .card { background-color: #131a2a; border: 1px solid #1e293b; }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-6">
+
+  <!-- PANTALLA DE LOGIN -->
+  <div id="loginBox" class="max-w-sm mx-auto mt-24 card rounded-xl p-6 shadow-xl hidden">
+    <h2 class="text-lg font-bold text-white mb-1">FundedNext Monitor</h2>
+    <p class="text-xs text-slate-400 mb-4">Ingresa la clave del dashboard para continuar.</p>
+    <input id="keyInput" type="password" placeholder="Contraseña..."
+      class="w-full px-3 py-2 rounded bg-slate-900 border border-slate-700 text-white text-sm mb-3 focus:outline-none focus:border-emerald-500" />
+    <button onclick="saveKey()"
+      class="w-full py-2 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition">
+      Entrar
+    </button>
+    <p id="loginErr" class="text-xs text-rose-400 mt-2 hidden">Clave inválida.</p>
+  </div>
+
+  <!-- DASHBOARD PRINCIPAL -->
+  <div id="app" class="max-w-7xl mx-auto hidden">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-800">
+      <div>
+        <h1 class="text-xl font-bold text-white flex items-center gap-2">
+          <span>Monitor Portafolio FundedNext</span>
+          <span id="liveDot" class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        </h1>
+        <p class="text-xs text-slate-400 mt-0.5">
+          Corte diario servidor 00:00 GMT+2 (17:00 COT) · Actualizado: <span id="lastSync">--:--:--</span>
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 text-xs">
+        <div class="card px-3 py-2 rounded-lg">
+          <span class="text-slate-400">Equidad Total:</span>
+          <span id="totEquity" class="font-bold text-white ml-1">$0.00</span>
+        </div>
+        <div class="card px-3 py-2 rounded-lg">
+          <span class="text-slate-400">Flotante:</span>
+          <span id="totFloat" class="font-bold ml-1">$0.00</span>
+        </div>
+        <div class="card px-3 py-2 rounded-lg">
+          <span class="text-slate-400">P&L Hoy:</span>
+          <span id="totDaily" class="font-bold ml-1">$0.00</span>
+        </div>
+        <button onclick="logout()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+          Salir
+        </button>
+      </div>
+    </div>
+
+    <div id="accountsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8"></div>
+
+    <div class="card rounded-xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-800 flex justify-between items-center">
+        <h2 class="text-sm font-bold text-white">Posiciones Abiertas en Tiempo Real</h2>
+        <span id="posCount" class="text-xs text-slate-400">0 abiertas</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-900/60 text-slate-400 uppercase">
+            <tr>
+              <th class="px-4 py-2.5">Cuenta</th>
+              <th class="px-4 py-2.5">Símbolo</th>
+              <th class="px-4 py-2.5">Tipo</th>
+              <th class="px-4 py-2.5">Lotes</th>
+              <th class="px-4 py-2.5">Apertura</th>
+              <th class="px-4 py-2.5">SL / TP</th>
+              <th class="px-4 py-2.5 text-right">Beneficio</th>
+            </tr>
+          </thead>
+          <tbody id="positionsBody" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "fn_dash_key";
+    let dashKey = localStorage.getItem(STORAGE_KEY) || "";
+    let timer = null;
+
+    function fmtMoney(n) {
+      const val = Number(n) || 0;
+      const sign = val < 0 ? "-" : "";
+      return `${sign}$${Math.abs(val).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function colorVal(n) {
+      if (n > 0.001) return "text-emerald-400";
+      if (n < -0.001) return "text-rose-400";
+      return "text-slate-300";
+    }
+
+    function saveKey() {
+      const val = document.getElementById("keyInput").value.trim();
+      if (!val) return;
+      dashKey = val;
+      localStorage.setItem(STORAGE_KEY, val);
+      fetchData();
+    }
+
+    function logout() {
+      localStorage.removeItem(STORAGE_KEY);
+      dashKey = "";
+      if (timer) clearInterval(timer);
+      document.getElementById("app").classList.add("hidden");
+      document.getElementById("loginBox").classList.remove("hidden");
+    }
+
+    async function fetchData() {
+      if (!dashKey) {
+        document.getElementById("loginBox").classList.remove("hidden");
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/status?key=${encodeURIComponent(dashKey)}`);
+        if (res.status === 401) {
+          document.getElementById("loginErr").classList.remove("hidden");
+          logout();
+          return;
+        }
+        const data = await res.json();
+        document.getElementById("loginBox").classList.add("hidden");
+        document.getElementById("loginErr").classList.add("hidden");
+        document.getElementById("app").classList.remove("hidden");
+        render(data);
+      } catch (e) {
+        console.error("Error consultando API:", e);
+      }
+    }
+
+    function render(data) {
+      const now = data.serverTime || Date.now();
+      document.getElementById("lastSync").textContent = new Date(now).toLocaleTimeString();
+
+      let totEq = 0, totFl = 0, totDy = 0;
+      const grid = document.getElementById("accountsGrid");
+      const posBody = document.getElementById("positionsBody");
+      grid.innerHTML = "";
+      posBody.innerHTML = "";
+
+      let openPositions = [];
+
+      for (const acc of (data.accounts || [])) {
+        const bal = Number(acc.balance) || 0;
+        const eq = Number(acc.equity) || 0;
+        const fl = Number(acc.floating) || 0;
+        const dy = Number(acc.dailyPnl) || 0;
+        const init = Number(acc.initialSize) || 6000;
+        const targetPct = Number(acc.targetPct) || 8;
+        const maxDdPct = Number(acc.maxDdPct) || 10;
+        const isTrailing = Boolean(acc.isTrailingMLL);
+
+        totEq += eq;
+        totFl += fl;
+        totDy += dy;
+
+        const secAgo = Math.floor((now - (acc.updatedAt || 0)) / 1000);
+        const isOnline = secAgo <= 90;
+        const statusBadge = isOnline
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">ONLINE</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30">OFFLINE (${secAgo}s)</span>`;
+
+        const targetBalance = init * (1 + targetPct / 100);
+        const profitNeeded = targetBalance - init;
+        const currentProfit = eq - init;
+        const progressPct = profitNeeded > 0 ? Math.max(0, Math.min(100, (currentProfit / profitNeeded) * 100)) : 0;
+
+        let ddFloor = init * (1 - maxDdPct / 100);
+        if (isTrailing) {
+          const peak = Math.max(init, Number(acc.peakBalance) || bal);
+          ddFloor = Math.min(init, peak * (1 - maxDdPct / 100));
+        }
+        const cushion = eq - ddFloor;
+        const maxCushion = init * (maxDdPct / 100);
+        const cushionPct = Math.max(0, Math.min(100, (cushion / maxCushion) * 100));
+
+        if (Array.isArray(acc.positions)) {
+          for (const p of acc.positions) {
+            openPositions.push({ account: acc.label || acc.login, ...p });
+          }
+        }
+
+        const card = document.createElement("div");
+        card.className = "card rounded-xl p-4 flex flex-col justify-between";
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="font-bold text-white text-sm">${acc.label || "Cuenta"}</h3>
+                  ${statusBadge}
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5">Login: ${acc.login} · ${acc.phase || "Fase 1"} · ${acc.pcName || ""}</p>
+              </div>
+              <div class="text-right">
+                <div class="text-base font-bold text-white">${fmtMoney(eq)}</div>
+                <div class="text-[11px] text-slate-400">Bal: ${fmtMoney(bal)}</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 bg-slate-900/60 rounded-lg p-2.5 mb-3 text-xs">
+              <div>
+                <span class="text-slate-400 block text-[10px]">Flotante</span>
+                <span class="font-semibold ${colorVal(fl)}">${fmtMoney(fl)}</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block text-[10px]">P&L Día (00h Srv)</span>
+                <span class="font-semibold ${colorVal(dy)}">${fmtMoney(dy)}</span>
+              </div>
+            </div>
+
+            ${targetPct > 0 ? `
+            <div class="mb-2.5">
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-slate-400">Meta +${targetPct}% (${fmtMoney(targetBalance)})</span>
+                <span class="font-semibold text-emerald-400">${progressPct.toFixed(1)}%</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-500 rounded-full" style="width: ${progressPct}%"></div>
+              </div>
+            </div>` : ""}
+
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-slate-400">${isTrailing ? "Colchón MLL Dinámico" : "Colchón DD Máx"} (Límite ${fmtMoney(ddFloor)})</span>
+                <span class="font-semibold ${cushion < 120 ? "text-rose-400" : "text-sky-400"}">${fmtMoney(cushion)}</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full ${cushion < 120 ? "bg-rose-500" : "bg-sky-500"} rounded-full" style="width: ${cushionPct}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 pt-2 border-t border-slate-800/80 flex justify-between text-[10px] text-slate-400">
+            <span>EA: ${acc.note || "Activo"}</span>
+            <span>Srv: ${acc.serverTimeStr || "--:--"}</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      }
+
+      document.getElementById("totEquity").textContent = fmtMoney(totEq);
+      const flEl = document.getElementById("totFloat");
+      flEl.textContent = fmtMoney(totFl);
+      flEl.className = `font-bold ml-1 ${colorVal(totFl)}`;
+
+      const dyEl = document.getElementById("totDaily");
+      dyEl.textContent = fmtMoney(totDy);
+      dyEl.className = `font-bold ml-1 ${colorVal(totDy)}`;
+
+      document.getElementById("posCount").textContent = `${openPositions.length} abiertas`;
+      if (openPositions.length === 0) {
+        posBody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">Sin operaciones abiertas en ninguna terminal.</td></tr>`;
+      } else {
+        for (const p of openPositions) {
+          const isBuy = p.type === "BUY";
+          const tr = document.createElement("tr");
+          tr.className = "hover:bg-slate-800/40";
+          tr.innerHTML = `
+            <td class="px-4 py-2.5 font-medium text-white">${p.account}</td>
+            <td class="px-4 py-2.5 font-bold text-slate-200">${p.symbol}</td>
+            <td class="px-4 py-2.5">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${isBuy ? "bg-emerald-500/20 text-emerald-400" : "bg-rose-500/20 text-rose-400"}">
+                ${p.type}
+              </span>
+            </td>
+            <td class="px-4 py-2.5 text-slate-300">${Number(p.lots).toFixed(2)}</td>
+            <td class="px-4 py-2.5 text-slate-400">${p.openPrice}</td>
+            <td class="px-4 py-2.5 text-slate-400">${p.sl || "-"} / ${p.tp || "-"}</td>
+            <td class="px-4 py-2.5 text-right font-bold ${colorVal(p.profit)}">${fmtMoney(p.profit)}</td>
+          `;
+          posBody.appendChild(tr);
+        }
+      }
+    }
+
+    fetchData();
+    timer = setInterval(fetchData, 10000);
+  </script>
+</body>
+</html>
