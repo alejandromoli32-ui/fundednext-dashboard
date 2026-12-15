@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,6 +11,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
@@ -22,48 +23,80 @@
     };
   </script>
   <style>
+    :root {
+      --body-bg: #e6eeeb;
+      --body-glow-1: rgba(110, 231, 183, 0.22);
+      --body-glow-2: rgba(147, 197, 253, 0.22);
+      --shell-bg: #f5f7f6;
+      --shell-shadow: 0 24px 60px -18px rgba(15, 36, 31, 0.18), 0 0 0 1px rgba(15, 36, 31, 0.06);
+      --card-bg: #ffffff;
+      --card-border: rgba(15, 23, 42, 0.06);
+      --card-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.10);
+      --card-hover-shadow: 0 18px 34px -14px rgba(15, 36, 31, 0.18);
+      --pastel-mint: linear-gradient(135deg, #c6f6e4 0%, #dcfce7 100%);
+      --pastel-sky: linear-gradient(135deg, #dbeafe 0%, #e0f2fe 100%);
+      --pastel-peach: linear-gradient(135deg, #ffedd5 0%, #fef3c7 100%);
+      --pastel-rose: linear-gradient(135deg, #ffe4e6 0%, #fce7f3 100%);
+    }
+    html.dark {
+      --body-bg: #050a09;
+      --body-glow-1: rgba(16, 185, 129, 0.14);
+      --body-glow-2: rgba(56, 189, 248, 0.10);
+      --shell-bg: #0b1412;
+      --shell-shadow: 0 28px 70px -16px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(110, 231, 183, 0.10);
+      --card-bg: #111d1a;
+      --card-border: rgba(148, 163, 184, 0.12);
+      --card-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.55);
+      --card-hover-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(110, 231, 183, 0.22);
+      --pastel-mint: linear-gradient(135deg, rgba(16, 185, 129, 0.24) 0%, rgba(52, 211, 153, 0.10) 100%);
+      --pastel-sky: linear-gradient(135deg, rgba(56, 189, 248, 0.22) 0%, rgba(59, 130, 246, 0.10) 100%);
+      --pastel-peach: linear-gradient(135deg, rgba(245, 158, 11, 0.22) 0%, rgba(251, 191, 36, 0.10) 100%);
+      --pastel-rose: linear-gradient(135deg, rgba(244, 63, 94, 0.24) 0%, rgba(236, 72, 153, 0.10) 100%);
+    }
     body {
-      background-color: #e6eeeb;
+      background-color: var(--body-bg);
       background-image:
-        radial-gradient(circle at 15% 15%, rgba(110, 231, 183, 0.22), transparent 40%),
-        radial-gradient(circle at 85% 80%, rgba(147, 197, 253, 0.22), transparent 40%);
-      color: #0f172a;
+        radial-gradient(circle at 15% 15%, var(--body-glow-1), transparent 40%),
+        radial-gradient(circle at 85% 80%, var(--body-glow-2), transparent 40%);
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
     .app-shell {
-      background: #f5f7f6;
-      box-shadow: 0 24px 60px -18px rgba(15, 36, 31, 0.18), 0 0 0 1px rgba(15, 36, 31, 0.06);
+      background: var(--shell-bg);
+      box-shadow: var(--shell-shadow);
+      transition: background-color 0.2s ease;
     }
     .sidebar-rail {
-      background: linear-gradient(180deg, #0d221d 0%, #091714 100%);
-      box-shadow: 0 18px 36px -12px rgba(9, 23, 20, 0.45);
+      background: linear-gradient(180deg, #0d221d 0%, #071310 100%);
+      box-shadow: 0 18px 36px -12px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(110, 231, 183, 0.08);
     }
     .nav-active {
       background: rgba(110, 231, 183, 0.22);
-      color: #a7f3d0;
-      box-shadow: 0 0 20px rgba(110, 231, 183, 0.42), inset 0 0 0 1px rgba(167, 243, 208, 0.35);
+      color: #a7f3d0 !important;
+      box-shadow: 0 0 20px rgba(110, 231, 183, 0.40), inset 0 0 0 1px rgba(167, 243, 208, 0.35);
     }
     .soft-card {
-      background: #ffffff;
-      border: 1px solid rgba(15, 23, 42, 0.06);
-      box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.10);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
     }
     .soft-card-hover:hover {
       transform: translateY(-4px);
-      box-shadow: 0 18px 34px -14px rgba(15, 36, 31, 0.18);
+      box-shadow: var(--card-hover-shadow);
     }
-    .pastel-mint  { background: linear-gradient(135deg, #c6f6e4 0%, #dcfce7 100%); }
-    .pastel-sky   { background: linear-gradient(135deg, #dbeafe 0%, #e0f2fe 100%); }
-    .pastel-peach { background: linear-gradient(135deg, #ffedd5 0%, #fef3c7 100%); }
-    .pastel-rose  { background: linear-gradient(135deg, #ffe4e6 0%, #fce7f3 100%); }
+    .pastel-mint  { background: var(--pastel-mint); }
+    .pastel-sky   { background: var(--pastel-sky); }
+    .pastel-peach { background: var(--pastel-peach); }
+    .pastel-rose  { background: var(--pastel-rose); }
     .num {
       font-family: 'JetBrains Mono', monospace;
       font-variant-numeric: tabular-nums;
     }
   </style>
 </head>
-<body class="min-h-screen p-2.5 md:p-5 antialiased selection:bg-emerald-200 selection:text-emerald-950">
+<body class="min-h-screen p-2.5 md:p-5 text-slate-900 dark:text-slate-100 antialiased selection:bg-emerald-300/30">
 
   <!-- PANTALLA DE LOGIN -->
   <div id="loginBox" class="min-h-[92vh] flex items-center justify-center p-4 hidden">
@@ -75,19 +108,19 @@
           </svg>
         </div>
         <div>
-          <h2 class="text-lg font-bold text-slate-900 tracking-tight">FundedNext Monitor</h2>
-          <p class="text-xs text-slate-500">Ingresa tu clave para ver el portafolio</p>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white tracking-tight">FundedNext Monitor</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Ingresa tu clave para ver el portafolio</p>
         </div>
       </div>
 
-      <label for="keyInput" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Clave de acceso</label>
+      <label for="keyInput" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Clave de acceso</label>
       <input id="keyInput" type="password" placeholder="Ingresa tu DASHBOARD_KEY..."
-        class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm mb-4 focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 transition" />
+        class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-[#0b1412] border border-slate-200 dark:border-slate-700/80 text-slate-900 dark:text-white text-sm mb-4 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition" />
       <button onclick="saveKey()"
-        class="w-full py-2.5 rounded-2xl bg-[#0f241f] hover:bg-[#16352e] active:scale-[0.99] text-white font-semibold text-sm transition shadow-lg shadow-emerald-950/20">
+        class="w-full py-2.5 rounded-2xl bg-[#0f241f] dark:bg-emerald-600 hover:bg-[#16352e] dark:hover:bg-emerald-500 active:scale-[0.99] text-white font-semibold text-sm transition shadow-lg">
         Entrar al Dashboard
       </button>
-      <p id="loginErr" class="text-xs text-rose-600 font-medium mt-3 text-center hidden">Clave inválida. Verifica e intenta de nuevo.</p>
+      <p id="loginErr" class="text-xs text-rose-600 dark:text-rose-400 font-medium mt-3 text-center hidden">Clave inválida. Verifica e intenta de nuevo.</p>
     </div>
   </div>
 
@@ -96,15 +129,13 @@
 
     <!-- DARK FOREST ICON SIDEBAR RAIL -->
     <aside class="sidebar-rail rounded-[22px] px-3 py-3 md:py-5 md:w-[68px] shrink-0 flex md:flex-col items-center justify-between gap-4">
-      <div class="flex md:flex-col items-center gap-3 md:gap-4">
-        <!-- Brand Mark -->
+      <div class="flex md:flex-col items-center gap-2.5 md:gap-3.5">
         <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white mb-0 md:mb-2" title="FundedNext Monitor">
           <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 17L16 7M13 17l5-6" />
           </svg>
         </div>
 
-        <!-- Nav Icons -->
         <button onclick="setView('cards')" id="rail-cards" title="Vista Tarjetas"
           class="w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition nav-active">
           <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
@@ -134,6 +165,13 @@
           </svg>
         </button>
 
+        <button onclick="toggleTheme()" id="rail-theme" title="Cambiar Modo Claro / Oscuro"
+          class="w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+          </svg>
+        </button>
+
         <button onclick="fetchData()" title="Actualizar ahora"
           class="w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition">
           <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
@@ -157,34 +195,39 @@
       <header class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-5">
         <div>
           <div class="flex items-center gap-2.5 flex-wrap">
-            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Monitor FundedNext</h1>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
-              <span id="liveDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Monitor FundedNext</h1>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
+              <span id="liveDot" class="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse"></span>
               LIVE · 10s
             </span>
           </div>
-          <p class="text-xs text-slate-500 mt-0.5">
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Corte diario 00:00 GMT+2 (17:00 COT) · Última sincronización:
-            <span id="lastSync" class="num text-slate-700 font-semibold">--:--:--</span>
+            <span id="lastSync" class="num text-slate-700 dark:text-slate-200 font-semibold">--:--:--</span>
           </p>
         </div>
 
-        <!-- PILL FILTERS & CONTROLS (like "All | Videos | Docs | Links | Restore all") -->
+        <!-- PILL FILTERS & CONTROLS -->
         <div class="flex flex-wrap items-center gap-2">
-          <div class="inline-flex items-center bg-white/80 border border-slate-200/80 rounded-full p-1 shadow-sm">
-            <button onclick="setFilter('all')" id="flt-all" class="flt-btn px-3.5 py-1 rounded-full text-xs font-semibold bg-[#0f241f] text-white transition">Todas</button>
-            <button onclick="setFilter('online')" id="flt-online" class="flt-btn px-3.5 py-1 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition">Online</button>
-            <button onclick="setFilter('trades')" id="flt-trades" class="flt-btn px-3.5 py-1 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition">Con trades</button>
-            <button onclick="setFilter('offline')" id="flt-offline" class="flt-btn px-3.5 py-1 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition">Offline</button>
+          <div class="inline-flex items-center bg-white/80 dark:bg-[#111d1a] border border-slate-200/80 dark:border-slate-700/60 rounded-full p-1 shadow-sm">
+            <button onclick="setFilter('all')" id="flt-all" class="flt-btn px-3.5 py-1 rounded-full text-xs font-semibold bg-[#0f241f] dark:bg-emerald-500/25 text-white dark:text-emerald-200 transition">Todas</button>
+            <button onclick="setFilter('online')" id="flt-online" class="flt-btn px-3.5 py-1 rounded-full text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">Online</button>
+            <button onclick="setFilter('trades')" id="flt-trades" class="flt-btn px-3.5 py-1 rounded-full text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">Con trades</button>
+            <button onclick="setFilter('offline')" id="flt-offline" class="flt-btn px-3.5 py-1 rounded-full text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">Offline</button>
           </div>
 
           <button onclick="togglePrivacy()" id="privacyBtn"
-            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-200/80 text-slate-700 hover:bg-slate-50 text-xs font-semibold shadow-sm transition">
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#111d1a] border border-slate-200/80 dark:border-slate-700/60 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5 text-xs font-semibold shadow-sm transition">
             <span id="privacyLabel">Privacidad</span>
           </button>
 
+          <button onclick="toggleTheme()" id="themeBtn" title="Cambiar tema"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-[#111d1a] border border-slate-200/80 dark:border-slate-700/60 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5 text-xs font-semibold shadow-sm transition">
+            <span id="themeLabel">☀️ Claro</span>
+          </button>
+
           <button onclick="fetchData()" title="Actualizar"
-            class="w-9 h-9 rounded-full bg-white border border-slate-200/80 text-slate-700 hover:bg-slate-50 flex items-center justify-center shadow-sm transition">
+            class="w-9 h-9 rounded-full bg-white dark:bg-[#111d1a] border border-slate-200/80 dark:border-slate-700/60 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5 flex items-center justify-center shadow-sm transition">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
             </svg>
@@ -208,21 +251,21 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
               </svg>
               <input id="searchInput" type="text" oninput="renderLast()" placeholder="Buscar cuenta, login o VPS..."
-                class="w-full pl-9 pr-3.5 py-2 rounded-full bg-white border border-slate-200/90 text-xs text-slate-800 placeholder:text-slate-400 shadow-sm focus:outline-none focus:border-emerald-500" />
+                class="w-full pl-9 pr-3.5 py-2 rounded-full bg-white dark:bg-[#111d1a] border border-slate-200/90 dark:border-slate-700/60 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 shadow-sm focus:outline-none focus:border-emerald-500" />
             </div>
 
             <div class="flex items-center gap-2">
               <select id="sortSelect" onchange="renderLast()"
-                class="px-3.5 py-2 rounded-full bg-white border border-slate-200/90 text-xs font-medium text-slate-700 shadow-sm focus:outline-none focus:border-emerald-500">
+                class="px-3.5 py-2 rounded-full bg-white dark:bg-[#111d1a] border border-slate-200/90 dark:border-slate-700/60 text-xs font-medium text-slate-700 dark:text-slate-200 shadow-sm focus:outline-none focus:border-emerald-500">
                 <option value="label">Ordenar: Nombre</option>
                 <option value="equity_desc">Ordenar: Mayor Equidad</option>
                 <option value="daily_desc">Ordenar: Mejor P&amp;L Hoy</option>
                 <option value="cushion_asc">Ordenar: Menor Colchón DD</option>
               </select>
 
-              <div class="inline-flex rounded-full bg-white border border-slate-200/90 p-0.5 shadow-sm">
-                <button onclick="setView('cards')" id="view-cards" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0f241f] text-white transition">Tarjetas</button>
-                <button onclick="setView('table')" id="view-table" class="px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition">Tabla</button>
+              <div class="inline-flex rounded-full bg-white dark:bg-[#111d1a] border border-slate-200/90 dark:border-slate-700/60 p-0.5 shadow-sm">
+                <button onclick="setView('cards')" id="view-cards" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0f241f] dark:bg-emerald-500/25 text-white dark:text-emerald-200 transition">Tarjetas</button>
+                <button onclick="setView('table')" id="view-table" class="px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">Tabla</button>
               </div>
             </div>
           </div>
@@ -234,7 +277,7 @@
           <section id="accountsTableWrap" class="hidden soft-card rounded-[22px] overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs">
-                <thead class="bg-slate-50 text-slate-500 uppercase tracking-wider text-[10px] border-b border-slate-100">
+                <thead class="bg-slate-50 dark:bg-black/25 text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px] border-b border-slate-100 dark:border-slate-800/80">
                   <tr>
                     <th class="px-4 py-3">Cuenta</th>
                     <th class="px-3 py-3">Estado</th>
@@ -248,25 +291,25 @@
                     <th class="px-3 py-3 text-right"></th>
                   </tr>
                 </thead>
-                <tbody id="accountsTableBody" class="divide-y divide-slate-100"></tbody>
+                <tbody id="accountsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/70"></tbody>
               </table>
             </div>
           </section>
 
           <!-- OPEN POSITIONS TABLE -->
           <section id="positionsSection" class="soft-card rounded-[22px] overflow-hidden">
-            <div class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
+            <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800/80 flex flex-wrap justify-between items-center gap-2">
               <div class="flex items-center gap-2.5">
-                <h2 class="text-sm font-bold text-slate-900">Posiciones Abiertas en Tiempo Real</h2>
-                <span id="posCount" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">0 abiertas</span>
+                <h2 class="text-sm font-bold text-slate-900 dark:text-white">Posiciones Abiertas en Tiempo Real</h2>
+                <span id="posCount" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200">0 abiertas</span>
               </div>
-              <div class="text-xs text-slate-500">
-                Total flotante: <span id="tableTotFloat" class="num font-bold text-slate-800 ml-1">$0.00</span>
+              <div class="text-xs text-slate-500 dark:text-slate-400">
+                Total flotante: <span id="tableTotFloat" class="num font-bold text-slate-800 dark:text-slate-100 ml-1">$0.00</span>
               </div>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs">
-                <thead class="bg-slate-50 text-slate-500 uppercase tracking-wider text-[10px]">
+                <thead class="bg-slate-50 dark:bg-black/25 text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px]">
                   <tr>
                     <th class="px-5 py-3">Cuenta</th>
                     <th class="px-4 py-3">Símbolo</th>
@@ -277,84 +320,84 @@
                     <th class="px-5 py-3 text-right">Beneficio</th>
                   </tr>
                 </thead>
-                <tbody id="positionsBody" class="divide-y divide-slate-100"></tbody>
+                <tbody id="positionsBody" class="divide-y divide-slate-100 dark:divide-slate-800/70"></tbody>
               </table>
             </div>
           </section>
         </div>
 
-        <!-- RIGHT SIDEBAR PANEL (inspired by "Collections" in Dashboard V22) -->
+        <!-- RIGHT SIDEBAR PANEL -->
         <aside class="xl:col-span-3 space-y-4">
           <div class="soft-card rounded-[24px] p-5">
             <div class="flex items-center justify-between mb-4">
-              <h2 class="text-sm font-bold text-slate-900">Portafolio</h2>
-              <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-bold" title="Resumen en vivo">Σ</span>
+              <h2 class="text-sm font-bold text-slate-900 dark:text-white">Portafolio</h2>
+              <span class="w-7 h-7 rounded-full bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 flex items-center justify-center text-xs font-bold" title="Resumen en vivo">Σ</span>
             </div>
 
             <div class="space-y-3">
               <!-- Equidad Total -->
               <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <div class="w-9 h-9 rounded-xl pastel-mint flex items-center justify-center text-emerald-800 shrink-0 font-bold text-xs">$</div>
+                  <div class="w-9 h-9 rounded-xl pastel-mint flex items-center justify-center text-emerald-800 dark:text-emerald-300 shrink-0 font-bold text-xs">$</div>
                   <div class="min-w-0">
-                    <div class="text-xs font-semibold text-slate-800 truncate">Equidad Total</div>
+                    <div class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">Equidad Total</div>
                     <div class="text-[11px] text-slate-400">Bal: <span id="totBalance" class="num">$0.00</span></div>
                   </div>
                 </div>
-                <div id="totEquity" class="num text-sm font-bold text-slate-900 shrink-0">$0.00</div>
+                <div id="totEquity" class="num text-sm font-bold text-slate-900 dark:text-white shrink-0">$0.00</div>
               </div>
 
               <!-- Flotante -->
               <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <div class="w-9 h-9 rounded-xl pastel-sky flex items-center justify-center text-sky-800 shrink-0 font-bold text-xs">~</div>
+                  <div class="w-9 h-9 rounded-xl pastel-sky flex items-center justify-center text-sky-800 dark:text-sky-300 shrink-0 font-bold text-xs">~</div>
                   <div class="min-w-0">
-                    <div class="text-xs font-semibold text-slate-800 truncate">Flotante</div>
+                    <div class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">Flotante</div>
                     <div id="totFloatPct" class="text-[11px] text-slate-400">0.00% sobre bal</div>
                   </div>
                 </div>
-                <div id="totFloat" class="num text-sm font-bold text-slate-800 shrink-0">$0.00</div>
+                <div id="totFloat" class="num text-sm font-bold text-slate-800 dark:text-slate-100 shrink-0">$0.00</div>
               </div>
 
               <!-- P&L Hoy -->
               <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <div class="w-9 h-9 rounded-xl pastel-peach flex items-center justify-center text-amber-800 shrink-0 font-bold text-xs">24h</div>
+                  <div class="w-9 h-9 rounded-xl pastel-peach flex items-center justify-center text-amber-800 dark:text-amber-300 shrink-0 font-bold text-xs">24h</div>
                   <div class="min-w-0">
-                    <div class="text-xs font-semibold text-slate-800 truncate">P&amp;L Hoy</div>
+                    <div class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">P&amp;L Hoy</div>
                     <div class="text-[11px] text-slate-400">Corte 00h Srv</div>
                   </div>
                 </div>
-                <div id="totDaily" class="num text-sm font-bold text-slate-800 shrink-0">$0.00</div>
+                <div id="totDaily" class="num text-sm font-bold text-slate-800 dark:text-slate-100 shrink-0">$0.00</div>
               </div>
 
               <!-- Terminales -->
               <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <div class="w-9 h-9 rounded-xl pastel-rose flex items-center justify-center text-rose-800 shrink-0 font-bold text-xs">EA</div>
+                  <div class="w-9 h-9 rounded-xl pastel-rose flex items-center justify-center text-rose-800 dark:text-rose-300 shrink-0 font-bold text-xs">EA</div>
                   <div class="min-w-0">
-                    <div class="text-xs font-semibold text-slate-800 truncate">Terminales</div>
+                    <div class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">Terminales</div>
                     <div id="openTradesKpi" class="text-[11px] text-slate-400">0 trades</div>
                   </div>
                 </div>
-                <div class="text-xs font-semibold text-slate-700 shrink-0">
-                  <span id="onlineCount" class="num font-bold text-emerald-600">0</span><span id="totalAccountsCount" class="text-slate-400">/0</span>
+                <div class="text-xs font-semibold text-slate-700 dark:text-slate-200 shrink-0">
+                  <span id="onlineCount" class="num font-bold text-emerald-600 dark:text-emerald-400">0</span><span id="totalAccountsCount" class="text-slate-400">/0</span>
                 </div>
               </div>
             </div>
 
             <!-- Symbol Exposure inside Right Panel -->
-            <div id="exposurePanel" class="hidden mt-5 pt-4 border-t border-slate-100">
+            <div id="exposurePanel" class="hidden mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80">
               <div class="flex items-center justify-between mb-2.5">
-                <h3 class="text-xs font-bold text-slate-800">Exposición por Símbolo</h3>
+                <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100">Exposición por Símbolo</h3>
                 <span class="text-[10px] text-slate-400">Abiertas</span>
               </div>
               <div id="exposureGrid" class="space-y-2"></div>
             </div>
 
-            <!-- Big Bottom Counter (like "7" in Dashboard V22) -->
-            <div class="mt-5 pt-4 border-t border-slate-100 flex items-baseline gap-2.5">
-              <span id="bigAccountCount" class="num text-3xl font-extrabold text-slate-900 leading-none">0</span>
+            <!-- Big Bottom Counter -->
+            <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-baseline gap-2.5">
+              <span id="bigAccountCount" class="num text-3xl font-extrabold text-slate-900 dark:text-white leading-none">0</span>
               <span class="text-xs text-slate-400 font-medium">cuentas conectadas</span>
             </div>
           </div>
@@ -368,9 +411,12 @@
     const STORAGE_KEY = "fn_dash_key";
     const PRIVACY_KEY = "fn_dash_privacy";
     const VIEW_KEY = "fn_dash_view";
+    const THEME_KEY = "fn_dash_theme";
+
     let dashKey = localStorage.getItem(STORAGE_KEY) || "";
     let privacyMode = localStorage.getItem(PRIVACY_KEY) === "1";
     let viewMode = localStorage.getItem(VIEW_KEY) || "cards";
+    let themeMode = localStorage.getItem(THEME_KEY) || "dark";
     let timer = null;
     let lastData = null;
     let currentFilter = "all";
@@ -399,9 +445,24 @@
     }
 
     function colorVal(n) {
-      if (n > 0.001) return "text-emerald-600";
-      if (n < -0.001) return "text-rose-600";
-      return "text-slate-700";
+      if (n > 0.001) return "text-emerald-600 dark:text-emerald-400";
+      if (n < -0.001) return "text-rose-600 dark:text-rose-400";
+      return "text-slate-700 dark:text-slate-200";
+    }
+
+    function applyTheme() {
+      const isDark = themeMode === "dark";
+      document.documentElement.classList.toggle("dark", isDark);
+      const tLbl = document.getElementById("themeLabel");
+      if (tLbl) tLbl.textContent = isDark ? "☀️ Claro" : "🌙 Oscuro";
+      const railTheme = document.getElementById("rail-theme");
+      if (railTheme) railTheme.classList.toggle("nav-active", isDark);
+    }
+
+    function toggleTheme() {
+      themeMode = themeMode === "dark" ? "light" : "dark";
+      localStorage.setItem(THEME_KEY, themeMode);
+      applyTheme();
     }
 
     function syncHeaderControls() {
@@ -410,11 +471,11 @@
       const railPriv = document.getElementById("rail-privacy");
       if (btn && lbl) {
         if (privacyMode) {
-          btn.className = "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold shadow-sm transition";
+          btn.className = "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-100 dark:bg-amber-500/20 border border-amber-300 dark:border-amber-500/40 text-amber-900 dark:text-amber-200 text-xs font-semibold shadow-sm transition";
           lbl.textContent = "Oculto";
           if (railPriv) railPriv.classList.add("nav-active");
         } else {
-          btn.className = "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-200/80 text-slate-700 hover:bg-slate-50 text-xs font-semibold shadow-sm transition";
+          btn.className = "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#111d1a] border border-slate-200/80 dark:border-slate-700/60 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5 text-xs font-semibold shadow-sm transition";
           lbl.textContent = "Privacidad";
           if (railPriv) railPriv.classList.remove("nav-active");
         }
@@ -424,8 +485,8 @@
       const vt = document.getElementById("view-table");
       const rc = document.getElementById("rail-cards");
       const rt = document.getElementById("rail-table");
-      const activePill = "px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0f241f] text-white transition";
-      const idlePill = "px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition";
+      const activePill = "px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0f241f] dark:bg-emerald-500/25 text-white dark:text-emerald-200 transition";
+      const idlePill = "px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition";
       if (vc && vt) {
         vc.className = viewMode === "cards" ? activePill : idlePill;
         vt.className = viewMode === "table" ? activePill : idlePill;
@@ -453,15 +514,16 @@
     function setFilter(flt) {
       currentFilter = flt;
       document.querySelectorAll(".flt-btn").forEach((btn) => {
-        btn.className = "flt-btn px-3.5 py-1 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition";
+        btn.className = "flt-btn px-3.5 py-1 rounded-full text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition";
       });
       const active = document.getElementById(`flt-${flt}`);
       if (active) {
-        active.className = "flt-btn px-3.5 py-1 rounded-full text-xs font-semibold bg-[#0f241f] text-white transition";
+        active.className = "flt-btn px-3.5 py-1 rounded-full text-xs font-semibold bg-[#0f241f] dark:bg-emerald-500/25 text-white dark:text-emerald-200 transition";
       }
       renderLast();
     }
 
+    applyTheme();
     syncHeaderControls();
 
     function saveKey() {
@@ -544,7 +606,7 @@
     function deleteBtnHtml(acc) {
       const login = esc(acc.login);
       const label = esc(acc.label || acc.login);
-      return `<button onclick="handleDeleteClick(this)" data-login="${login}" data-label="${label}" title="Eliminar cuenta" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-400 hover:text-rose-600 flex items-center justify-center transition"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg></button>`;
+      return `<button onclick="handleDeleteClick(this)" data-login="${login}" data-label="${label}" title="Eliminar cuenta" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-white/5 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 flex items-center justify-center transition"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg></button>`;
     }
 
     function computeMetrics(acc, now) {
@@ -632,24 +694,24 @@
       if (offlineAccs.length > 0) {
         const names = offlineAccs.map((m) => esc(m.acc.label || m.acc.login)).join(", ");
         alertHtml.push(`
-          <div class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800">
+          <div class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-800 dark:text-rose-200">
             <div class="flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
               <span><strong>${offlineAccs.length} ${offlineAccs.length === 1 ? "terminal OFFLINE" : "terminales OFFLINE"}:</strong> ${names}</span>
             </div>
-            <span class="text-[11px] text-rose-600 font-medium shrink-0">&gt; 90s sin señal</span>
+            <span class="text-[11px] text-rose-600 dark:text-rose-300 font-medium shrink-0">&gt; 90s sin señal</span>
           </div>`);
       }
 
       if (lowCushionAccs.length > 0) {
         const items = lowCushionAccs.map((m) => `${esc(m.acc.label || m.acc.login)} (${fmtMoney(m.cushion)})`).join(" · ");
         alertHtml.push(`
-          <div class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+          <div class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-xs text-amber-900 dark:text-amber-200">
             <div class="flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
               <span><strong>Alerta Drawdown:</strong> ${items}</span>
             </div>
-            <span class="text-[11px] text-amber-700 font-medium shrink-0">Colchón crítico</span>
+            <span class="text-[11px] text-amber-700 dark:text-amber-300 font-medium shrink-0">Colchón crítico</span>
           </div>`);
       }
 
@@ -704,7 +766,7 @@
         } else {
           grid.innerHTML = `
             <div class="col-span-full soft-card rounded-[22px] p-10 text-center">
-              <p class="text-sm font-semibold text-slate-700">No hay cuentas para mostrar con este filtro</p>
+              <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">No hay cuentas para mostrar con este filtro</p>
               <p class="text-xs text-slate-400 mt-1">Conecta tu EA FundedNextMonitor en MT5 o limpia los filtros de búsqueda.</p>
             </div>`;
         }
@@ -712,32 +774,32 @@
         filtered.forEach((m, idx) => {
           const a = m.acc;
           const statusBadge = m.isOnline
-            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/85 text-emerald-800 shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>ONLINE</span>`
-            : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/85 text-rose-700 shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>OFFLINE (${m.secAgo}s)</span>`;
+            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/85 dark:bg-black/35 text-emerald-800 dark:text-emerald-300 shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400"></span>ONLINE</span>`
+            : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/85 dark:bg-black/35 text-rose-700 dark:text-rose-300 shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-rose-500 dark:bg-rose-400"></span>OFFLINE (${m.secAgo}s)</span>`;
 
           const ddBarColor = m.cushion < 120
             ? "bg-rose-500"
             : (m.cushion < 250 ? "bg-amber-400" : "bg-sky-500");
           const ddTextColor = m.cushion < 120
-            ? "text-rose-600"
-            : (m.cushion < 250 ? "text-amber-600" : "text-sky-700");
+            ? "text-rose-600 dark:text-rose-400"
+            : (m.cushion < 250 ? "text-amber-600 dark:text-amber-300" : "text-sky-700 dark:text-sky-400");
 
           if (viewMode === "table") {
             const tr = document.createElement("tr");
-            tr.className = "hover:bg-slate-50/90 transition-colors";
+            tr.className = "hover:bg-slate-50/90 dark:hover:bg-white/5 transition-colors";
             tr.innerHTML = `
               <td class="px-4 py-3">
-                <div class="font-semibold text-slate-900">${esc(a.label || "Cuenta")}</div>
+                <div class="font-semibold text-slate-900 dark:text-white">${esc(a.label || "Cuenta")}</div>
                 <div class="text-[10px] text-slate-400"><span class="num">#${fmtLogin(a.login)}</span> · ${esc(a.phase || "Fase 1")}${a.pcName ? ` · ${esc(a.pcName)}` : ""}</div>
               </td>
               <td class="px-3 py-3">${statusBadge}</td>
-              <td class="px-3 py-3 text-right num font-bold text-slate-900">${fmtMoney(m.eq)}</td>
-              <td class="px-3 py-3 text-right num text-slate-600">${fmtMoney(m.bal)}</td>
+              <td class="px-3 py-3 text-right num font-bold text-slate-900 dark:text-white">${fmtMoney(m.eq)}</td>
+              <td class="px-3 py-3 text-right num text-slate-600 dark:text-slate-300">${fmtMoney(m.bal)}</td>
               <td class="px-3 py-3 text-right num font-semibold ${colorVal(m.fl)}">${fmtMoney(m.fl, true)}</td>
               <td class="px-3 py-3 text-right num font-semibold ${colorVal(m.dy)}">${fmtMoney(m.dy, true)}</td>
-              <td class="px-3 py-3 text-right num font-semibold ${m.progressPct < 0 ? "text-rose-600" : "text-emerald-600"}">${m.targetPct > 0 ? `${m.progressPct.toFixed(1)}%` : "-"}</td>
+              <td class="px-3 py-3 text-right num font-semibold ${m.progressPct < 0 ? "text-rose-600 dark:text-rose-400" : "text-emerald-600 dark:text-emerald-400"}">${m.targetPct > 0 ? `${m.progressPct.toFixed(1)}%` : "-"}</td>
               <td class="px-4 py-3 text-right num font-semibold ${ddTextColor}">${fmtMoney(m.cushion)}</td>
-              <td class="px-4 py-3 text-right num text-slate-700">${m.posList.length}</td>
+              <td class="px-4 py-3 text-right num text-slate-700 dark:text-slate-300">${m.posList.length}</td>
               <td class="px-3 py-3 text-right">${deleteBtnHtml(a)}</td>
             `;
             tableBody.appendChild(tr);
@@ -749,32 +811,32 @@
           card.className = "soft-card soft-card-hover rounded-[22px] p-3 flex flex-col justify-between";
           card.innerHTML = `
             <div>
-              <!-- Pastel Header Block (Dashboard V22 card style) -->
+              <!-- Pastel Header Block -->
               <div class="${headerPastel} rounded-[16px] p-3.5 mb-3.5">
                 <div class="flex items-center justify-between gap-2 mb-2.5">
                   ${statusBadge}
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/70 text-slate-700">${esc(a.phase || "Fase 1")}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/75 dark:bg-black/30 text-slate-700 dark:text-slate-200">${esc(a.phase || "Fase 1")}</span>
                 </div>
                 <div class="flex items-baseline justify-between gap-2">
-                  <div class="num text-xl font-extrabold text-slate-900">${fmtMoney(m.eq)}</div>
-                  <div class="num text-[11px] font-bold ${m.currentProfit >= 0 ? "text-emerald-800" : "text-rose-700"}">${fmtMoney(m.currentProfit, true)} (${m.totalReturnPct >= 0 ? "+" : ""}${m.totalReturnPct.toFixed(2)}%)</div>
+                  <div class="num text-xl font-extrabold text-slate-900 dark:text-white">${fmtMoney(m.eq)}</div>
+                  <div class="num text-[11px] font-bold ${m.currentProfit >= 0 ? "text-emerald-800 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}">${fmtMoney(m.currentProfit, true)} (${m.totalReturnPct >= 0 ? "+" : ""}${m.totalReturnPct.toFixed(2)}%)</div>
                 </div>
               </div>
 
               <!-- Title & Meta -->
               <div class="px-1 mb-3">
-                <h3 class="font-bold text-slate-900 text-sm truncate">${esc(a.label || "Cuenta")}</h3>
+                <h3 class="font-bold text-slate-900 dark:text-white text-sm truncate">${esc(a.label || "Cuenta")}</h3>
                 <div class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1.5 flex-wrap">
-                  <span class="num text-slate-500">#${fmtLogin(a.login)}</span>
+                  <span class="num text-slate-500 dark:text-slate-400">#${fmtLogin(a.login)}</span>
                   ${a.pcName ? `<span>· ${esc(a.pcName)}</span>` : ""}
                 </div>
               </div>
 
               <!-- 3 Metrics -->
-              <div class="grid grid-cols-3 gap-1.5 bg-slate-50 border border-slate-100 rounded-2xl p-2.5 mb-3.5 text-xs">
+              <div class="grid grid-cols-3 gap-1.5 bg-slate-50 dark:bg-black/25 border border-slate-100 dark:border-slate-800/80 rounded-2xl p-2.5 mb-3.5 text-xs">
                 <div>
                   <span class="text-slate-400 block text-[10px]">Balance</span>
-                  <span class="num font-semibold text-slate-800">${fmtMoney(m.bal)}</span>
+                  <span class="num font-semibold text-slate-800 dark:text-slate-200">${fmtMoney(m.bal)}</span>
                 </div>
                 <div>
                   <span class="text-slate-400 block text-[10px]">Flotante</span>
@@ -791,31 +853,31 @@
                 ${m.targetPct > 0 ? `
                 <div>
                   <div class="flex justify-between text-[11px] mb-1">
-                    <span class="text-slate-500 font-medium">Meta +${m.targetPct}% <span class="num text-slate-400">(${fmtMoney(m.targetBalance)})</span></span>
-                    <span class="num font-bold ${m.progressPct < 0 ? "text-rose-600" : "text-emerald-600"}">${m.progressPct.toFixed(1)}%</span>
+                    <span class="text-slate-500 dark:text-slate-400 font-medium">Meta +${m.targetPct}% <span class="num text-slate-400 dark:text-slate-500">(${fmtMoney(m.targetBalance)})</span></span>
+                    <span class="num font-bold ${m.progressPct < 0 ? "text-rose-600 dark:text-rose-400" : "text-emerald-600 dark:text-emerald-400"}">${m.progressPct.toFixed(1)}%</span>
                   </div>
-                  <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                     <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: ${m.progressBarWidth}%"></div>
                   </div>
                 </div>` : ""}
 
                 <div>
                   <div class="flex justify-between text-[11px] mb-1">
-                    <span class="text-slate-500 font-medium">${m.isTrailing ? "MLL Dinámico" : "Colchón DD"} <span class="num text-slate-400">(${fmtMoney(m.ddFloor)})</span></span>
+                    <span class="text-slate-500 dark:text-slate-400 font-medium">${m.isTrailing ? "MLL Dinámico" : "Colchón DD"} <span class="num text-slate-400 dark:text-slate-500">(${fmtMoney(m.ddFloor)})</span></span>
                     <span class="num font-bold ${ddTextColor}">${fmtMoney(m.cushion)}</span>
                   </div>
-                  <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                     <div class="h-full ${ddBarColor} rounded-full transition-all duration-300" style="width: ${m.cushionPct}%"></div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- Card Footer (with bottom-right icons like Dashboard V22) -->
-            <div class="mt-3.5 pt-2.5 px-1 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-              <span class="truncate">EA: <span class="text-slate-600 font-medium">${esc(a.note || "Activo")}</span> · <span class="num">${esc(a.serverTimeStr || "--:--")}</span></span>
+            <!-- Card Footer -->
+            <div class="mt-3.5 pt-2.5 px-1 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+              <span class="truncate">EA: <span class="text-slate-600 dark:text-slate-300 font-medium">${esc(a.note || "Activo")}</span> · <span class="num">${esc(a.serverTimeStr || "--:--")}</span></span>
               <div class="flex items-center gap-1.5 shrink-0">
-                ${m.posList.length > 0 ? `<span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-semibold">${m.posList.length}</span>` : ""}
+                ${m.posList.length > 0 ? `<span class="px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30 text-[10px] font-semibold">${m.posList.length}</span>` : ""}
                 ${deleteBtnHtml(a)}
               </div>
             </div>
@@ -851,9 +913,9 @@
           return `
             <div class="flex items-center justify-between gap-2 py-1">
               <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-8 h-8 rounded-lg ${badgePastel} flex items-center justify-center text-[10px] font-bold text-slate-800 shrink-0">${dir}</div>
+                <div class="w-8 h-8 rounded-lg ${badgePastel} flex items-center justify-center text-[10px] font-bold text-slate-800 dark:text-slate-100 shrink-0">${dir}</div>
                 <div class="min-w-0">
-                  <div class="text-xs font-semibold text-slate-800 truncate">${esc(sym)}</div>
+                  <div class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">${esc(sym)}</div>
                   <div class="text-[10px] text-slate-400"><span class="num">${totLots.toFixed(2)}</span> lotes · ${info.count}</div>
                 </div>
               </div>
@@ -878,18 +940,18 @@
         for (const p of openPositions) {
           const isBuy = p.type === "BUY";
           const tr = document.createElement("tr");
-          tr.className = "hover:bg-slate-50/90 transition-colors";
+          tr.className = "hover:bg-slate-50/90 dark:hover:bg-white/5 transition-colors";
           tr.innerHTML = `
-            <td class="px-5 py-3 font-semibold text-slate-900">${esc(p.account)}</td>
-            <td class="px-4 py-3 font-bold text-slate-800">${esc(p.symbol)}</td>
+            <td class="px-5 py-3 font-semibold text-slate-900 dark:text-white">${esc(p.account)}</td>
+            <td class="px-4 py-3 font-bold text-slate-800 dark:text-slate-200">${esc(p.symbol)}</td>
             <td class="px-4 py-3">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isBuy ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"}">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isBuy ? "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300" : "bg-rose-100 dark:bg-rose-500/20 text-rose-800 dark:text-rose-300"}">
                 ${esc(p.type)}
               </span>
             </td>
-            <td class="px-4 py-3 num text-slate-700">${Number(p.lots).toFixed(2)}</td>
-            <td class="px-4 py-3 num text-slate-500">${esc(p.openPrice)}</td>
-            <td class="px-4 py-3 num text-slate-500">${p.sl ? esc(p.sl) : "-"} / ${p.tp ? esc(p.tp) : "-"}</td>
+            <td class="px-4 py-3 num text-slate-700 dark:text-slate-300">${Number(p.lots).toFixed(2)}</td>
+            <td class="px-4 py-3 num text-slate-500 dark:text-slate-400">${esc(p.openPrice)}</td>
+            <td class="px-4 py-3 num text-slate-500 dark:text-slate-400">${p.sl ? esc(p.sl) : "-"} / ${p.tp ? esc(p.tp) : "-"}</td>
             <td class="px-5 py-3 text-right num font-bold ${colorVal(p.profit)}">${fmtMoney(p.profit, true)}</td>
           `;
           posBody.appendChild(tr);
