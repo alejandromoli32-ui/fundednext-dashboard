@@ -1,15 +1,22 @@
 import { ensureAccountsTable, getDb } from "./_db.js";
 
-export async function GET(req) {
-  const url = new URL(req.url);
+function isAuthorized(req, url) {
   const pass = url.searchParams.get("key") || req.headers.get("x-dashboard-key");
   const expectedPass = process.env.DASHBOARD_KEY;
+  return Boolean(expectedPass && pass === expectedPass);
+}
 
-  if (!expectedPass || pass !== expectedPass) {
-    return new Response(JSON.stringify({ error: "Clave incorrecta" }), {
-      status: 401,
-      headers: { "Content-Type": "application/json" }
-    });
+function unauthorizedResponse() {
+  return new Response(JSON.stringify({ error: "Clave incorrecta" }), {
+    status: 401,
+    headers: { "Content-Type": "application/json" }
+  });
+}
+
+export async function GET(req) {
+  const url = new URL(req.url);
+  if (!isAuthorized(req, url)) {
+    return unauthorizedResponse();
   }
 
   try {
@@ -42,6 +49,47 @@ export async function GET(req) {
         "Content-Type": "application/json",
         "Cache-Control": "no-store"
       }
+    });
+  } catch (err) {
+    return new Response(JSON.stringify({ error: err.message }), {
+      status: 500,
+      headers: { "Content-Type": "application/json" }
+    });
+  }
+}
+
+export async function DELETE(req) {
+  const url = new URL(req.url);
+  if (!isAuthorized(req, url)) {
+    return unauthorizedResponse();
+  }
+
+  let login = url.searchParams.get("login");
+  if (!login) {
+    try {
+      const body = await req.json();
+      login = body?.login;
+    } catch (_) {}
+  }
+
+  if (!login) {
+    return new Response(JSON.stringify({ error: "Missing login" }), {
+      status: 400,
+      headers: { "Content-Type": "application/json" }
+    });
+  }
+
+  try {
+    const db = getDb();
+    await ensureAccountsTable(db);
+    await db.execute({
+      sql: "DELETE FROM accounts WHERE login = ?",
+      args: [String(login)]
+    });
+
+    return new Response(JSON.stringify({ ok: true, login: String(login) }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" }
     });
   } catch (err) {
     return new Response(JSON.stringify({ error: err.message }), {
