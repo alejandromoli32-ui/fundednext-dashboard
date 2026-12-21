@@ -16,9 +16,9 @@ input double InpInitialSize   = 6000.0;                                         
 input double InpTargetPct     = 8.0;                                                 // Meta ganancia (%) (0 = ocultar)
 input double InpMaxDdPct      = 10.0;                                                // Drawdown maximo (%)
 input bool   InpIsTrailingMLL = false;                                               // MLL dinamico (trailing)
-input int    InpCheckSec      = 10;                                                  // Revisar cambios cada (seg)
-input int    InpHeartbeatSec  = 60;                                                  // Envio minimo sin cambios (seg)
-input double InpMinEquityDelta= 1.0;                                                 // Cambio minimo equidad para enviar ($)
+input int    InpCheckSec      = 15;                                                  // Revisar cambios cada (seg)
+input int    InpHeartbeatSec  = 180;                                                 // Envio minimo sin cambios (seg)
+input double InpMinEquityDelta= 2.0;                                                 // Cambio minimo equidad para enviar ($)
 
 datetime g_lastSentTime      = 0;
 double   g_lastBalance       = -1.0;

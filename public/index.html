@@ -214,7 +214,7 @@
             <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Monitor FundedNext</h1>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
               <span id="liveDot" class="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse"></span>
-              LIVE · 10s
+              LIVE · 30s
             </span>
           </div>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -636,7 +636,7 @@
       const maxDdPct = Number(acc.maxDdPct) || 10;
       const isTrailing = Boolean(acc.isTrailingMLL);
       const secAgo = Math.max(0, Math.floor((now - (acc.updatedAt || 0)) / 1000));
-      const isOnline = secAgo <= 90;
+      const isOnline = secAgo <= 240;
 
       const targetBalance = init * (1 + targetPct / 100);
       const profitNeeded = targetBalance - init;
@@ -716,7 +716,7 @@
               <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
               <span><strong>${offlineAccs.length} ${offlineAccs.length === 1 ? "terminal OFFLINE" : "terminales OFFLINE"}:</strong> ${names}</span>
             </div>
-            <span class="text-[11px] text-rose-600 dark:text-rose-300 font-medium shrink-0">&gt; 90s sin señal</span>
+            <span class="text-[11px] text-rose-600 dark:text-rose-300 font-medium shrink-0">&gt; 4m sin señal</span>
           </div>`);
       }
 
@@ -981,8 +981,16 @@
       hasAnimatedOnce = true;
     }
 
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && dashKey) {
+        fetchData();
+      }
+    });
+
     fetchData();
-    timer = setInterval(fetchData, 10000);
+    timer = setInterval(() => {
+      if (!document.hidden) fetchData();
+    }, 30000);
   </script>
 </body>
 </html>
